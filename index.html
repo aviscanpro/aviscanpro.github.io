@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AviScan – Avis clients et signalements par QR code</title>
+<meta name="description" content="Recueillez les avis de vos clients et les problèmes d'entretien en un scan, sans application. Alertes immédiates et suivi jusqu'à la résolution.">
+<style>
+:root{
+  --navy:#0a2f73; --blue:#1473c8; --sky:#e8f2fc; --paper:#fbfcfe;
+  --ink:#16233b; --muted:#56637a; --line:#d9e3f1; --green:#2f9e5b; --amber:#f2a900;
+  --font:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#0c1424;--sky:#12203a;--ink:#e8eefa;--muted:#9fb0cc;--line:#25344f;--navy:#8fc0f5;--blue:#4aa3ee}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font);color:var(--ink);background:var(--paper);line-height:1.6}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+h1,h2,h3{color:var(--navy);line-height:1.2;margin:0 0 .5em}
+h1{font-size:clamp(1.9rem,4.5vw,3rem)}
+h2{font-size:clamp(1.5rem,3vw,2.1rem)}
+p{margin:0 0 1em;max-width:62ch}
+
+header{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--paper);z-index:5}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:6px;padding-bottom:6px}
+.logo{height:64px;width:auto;mix-blend-mode:multiply}
+@media (prefers-color-scheme:dark){.logo{mix-blend-mode:normal;background:#fff;border-radius:10px}}
+nav{display:flex;gap:22px;align-items:center;font-size:.95rem}
+nav a{text-decoration:none;color:var(--muted)}
+nav a:hover{color:var(--blue)}
+@media(max-width:700px){nav .lien{display:none}}
+
+.btn{display:inline-block;padding:12px 22px;border-radius:999px;font-weight:700;text-decoration:none;border:2px solid transparent}
+.btn-main{background:var(--blue);color:#fff}
+.btn-main:hover{background:var(--navy);color:#fff}
+.btn-alt{border-color:var(--blue);color:var(--blue)}
+.btn-alt:hover{background:var(--sky)}
+
+.hero{padding:56px 0 40px}
+.hero .wrap{display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:center}
+.hero .lead{font-size:1.15rem;color:var(--muted)}
+.hero .actions{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 14px}
+.hero small{color:var(--muted)}
+.hero img{border-radius:20px;box-shadow:0 18px 40px rgba(10,47,115,.22)}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}}
+
+section{padding:56px 0}
+.band{background:var(--sky)}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:28px;margin-top:28px}
+.grid4 h3{font-size:1.05rem;margin-bottom:.3em}
+.grid4 p{color:var(--muted);font-size:.95rem}
+.grid4>div{border-top:4px solid var(--blue);padding-top:14px}
+
+.quote{background:var(--navy);color:#fff;text-align:center;padding:36px 0}
+.quote p{margin:0 auto;font-size:clamp(1.1rem,2.4vw,1.5rem);font-style:italic;max-width:48ch}
+@media (prefers-color-scheme:dark){.quote{background:#14305f}}
+
+.split{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}
+.split img{border-radius:18px;box-shadow:0 14px 34px rgba(10,47,115,.2)}
+.split.rev img{order:2}
+@media(max-width:820px){.split{grid-template-columns:1fr}.split.rev img{order:0}}
+
+ol.steps{list-style:none;margin:28px 0 0;padding:0;counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:20px}
+ol.steps li{counter-increment:s;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+ol.steps li::before{content:counter(s);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;margin-bottom:10px}
+ol.steps strong{display:block;color:var(--navy);margin-bottom:4px}
+ol.steps span{color:var(--muted);font-size:.92rem}
+
+.smileys{display:flex;gap:18px;margin:18px 0;font-size:.9rem;color:var(--muted);flex-wrap:wrap}
+.smileys span{display:flex;align-items:center;gap:8px}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block}
+.ticks{padding:0;list-style:none}
+.ticks li{padding-left:28px;position:relative;margin-bottom:.6em}
+.ticks li::before{content:"✓";position:absolute;left:0;color:var(--green);font-weight:700}
+
+.contact{text-align:center}
+.contact p{margin-left:auto;margin-right:auto}
+.contact .actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:.9rem;text-align:center}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a href="#top" aria-label="AviScan, accueil"><img class="logo" src="images/logo.png" alt="AviScan" width="190" height="64"></a>
+    <nav>
+      <a class="lien" href="#avantages">Avantages</a>
+      <a class="lien" href="#fonctionnement">Fonctionnement</a>
+      <a class="lien" href="#pro">Espace pro</a>
+      <a class="btn btn-main" href="#contact">Planifier une démo</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Les avis de vos clients, recueillis sur place en un scan.</h1>
+      <p class="lead">Vos clients scannent un QR code ou approchent leur téléphone. Vous recevez un retour exploitable, une alerte immédiate et un suivi jusqu'à la résolution.</p>
+      <div class="actions">
+        <a class="btn btn-main" href="#contact">Planifier une démo</a>
+        <a class="btn btn-alt" href="#contact">Nous contacter</a>
+      </div>
+      <small>Aucune application requise. Fonctionne sur tous les téléphones.</small>
+    </div>
+    <img src="images/hero.png" alt="Un client approche son téléphone de la plaque AviScan posée sur le comptoir d'un café" width="1152" height="864">
+  </div>
+</section>
+
+<div class="quote"><div class="wrap"><p>Les clients s'adressent à l'entreprise au moment où cela compte. Sur les réseaux sociaux, c'est trop tard.</p></div></div>
+
+<section id="avantages">
+  <div class="wrap">
+    <h2>Pourquoi choisir AviScan</h2>
+    <div class="grid4">
+      <div><h3>Boucle de rétroaction fermée</h3><p>Suivez chaque problème signalé, du personnel jusqu'à sa résolution.</p></div>
+      <div><h3>Protège contre les plaintes</h3><p>Réduisez les plaintes en ligne : l'entreprise peut intervenir avant qu'elles soient publiques.</p></div>
+      <div><h3>Fidélise la clientèle</h3><p>Les clients insatisfaits sont contactés tout de suite, leur satisfaction est rétablie.</p></div>
+      <div><h3>Améliore sécurité et entretien</h3><p>Repérez et corrigez les problèmes de santé, de sécurité, d'environnement ou de maintenance avant qu'ils aient un impact.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="plaques">
+  <div class="wrap split">
+    <img src="images/plaque.png" alt="Plaque AviScan fixée au mur des sanitaires : « Un problème de propreté ou d'entretien ? Signalez-le en un scan »" width="864" height="1152">
+    <div>
+      <h2>Un problème de propreté ou d'entretien ? Signalez-le en un scan.</h2>
+      <p>Des plaques placées là où le besoin se présente : sanitaires, accueil, comptoir, salle d'attente. Le client choisit son retour en quelques secondes avec son propre téléphone.</p>
+      <div class="smileys">
+        <span><i class="dot" style="background:var(--green)"></i>Tout va bien</span>
+        <span><i class="dot" style="background:var(--amber)"></i>À améliorer</span>
+        <span><i class="dot" style="background:#d9382f"></i>Signaler un souci</span>
+      </div>
+      <ul class="ticks">
+        <li>Sans contact, sans borne tactile ni écran à entretenir</li>
+        <li>Retour d'information en 1 scan, en quelques secondes</li>
+        <li>Résolution immédiate des problèmes</li>
+        <li>Tous les commentaires suivis jusqu'à leur résolution</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="fonctionnement">
+  <div class="wrap">
+    <h2>Comment fonctionne AviScan ?</h2>
+    <ol class="steps">
+      <li><strong>Demande</strong><span>Des plaques invitent les clients à donner leur avis par QR code.</span></li>
+      <li><strong>Réponse</strong><span>Le client scanne le QR code de son choix, en un scan.</span></li>
+      <li><strong>Alerte</strong><span>Le personnel reçoit une alerte par e-mail ou SMS.</span></li>
+      <li><strong>Action</strong><span>L'équipe corrige le problème immédiatement.</span></li>
+      <li><strong>Suivi</strong><span>Tout est consigné jusqu'à la résolution.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" id="pro">
+  <div class="wrap">
+    <h2>Côté entreprise : tout est visible</h2>
+    <div class="grid4">
+      <div><h3>Données en temps réel</h3><p>Consultez les commentaires clients depuis la plateforme en ligne, à jour en continu.</p></div>
+      <div><h3>Tableau de bord interactif</h3><p>Analysez les tendances et repérez les points à corriger.</p></div>
+      <div><h3>Historique des actions</h3><p>La direction retrouve chaque intervention et la gestion des tâches.</p></div>
+      <div><h3>Économique et efficace</h3><p>Rentable, sans investissement initial.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="wrap">
+    <h2>Contactez-nous</h2>
+    <p>Demandez une démonstration : nous vous montrons AviScan dans votre contexte.</p>
+    <div class="actions">
+      <a class="btn btn-main" href="mailto:aviscan.pro@gmail.com?subject=Demande%20de%20d%C3%A9mo%20AviScan">aviscan.pro@gmail.com</a>
+      <a class="btn btn-alt" href="tel:0707881888">0707881888</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">© 2026 AviScan – Avis clients par QR code</div></footer>
+</body>
+</html>
